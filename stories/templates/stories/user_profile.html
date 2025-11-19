@@ -1,0 +1,121 @@
+{% extends 'stories/base.html' %}
+
+{% block title %}{{ profile_user.username }} - StoryScape{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="profile-header">
+        <div class="profile-avatar-container">
+            <div class="profile-avatar">
+                {% if profile.profile_picture %}
+                    <img src="{{ profile.profile_picture.url }}" alt="{{ profile_user.username }}" class="profile-pic">
+                {% else %}
+                    <span class="avatar-icon">👤</span>
+                {% endif %}
+            </div>
+            {% if user.is_authenticated and user == profile_user %}
+                <div class="avatar-actions">
+                    <form method="post" enctype="multipart/form-data" id="upload-pic-form">
+                        {% csrf_token %}
+                        <input type="file" name="profile_picture" accept="image/*" id="profile-pic-input" style="display: none;">
+                        <label for="profile-pic-input" class="avatar-btn avatar-btn-upload" title="Change Picture">
+                            <span>📷</span>
+                        </label>
+                    </form>
+                    {% if profile.profile_picture %}
+                        <form method="post" action="{% url 'remove_profile_picture' %}" style="display: inline;" onsubmit="return confirm('Remove your profile picture?');">
+                            {% csrf_token %}
+                            <button type="submit" class="avatar-btn avatar-btn-remove" title="Remove Picture">
+                                <span>🗑️</span>
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+        <div class="profile-info">
+            <h1 class="profile-username">{{ profile_user.username }}</h1>
+            <p class="profile-meta">
+                <span>📚 {{ user_stories|length }} {{ user_stories|length|pluralize:"Story,Stories" }}</span>
+                <span>📅 Joined {{ profile_user.date_joined|date:"M Y" }}</span>
+            </p>
+            {% if profile.bio %}
+                <div class="profile-bio">
+                    <h3>About</h3>
+                    <p>{{ profile.bio }}</p>
+                </div>
+            {% endif %}
+            
+            {% if user.is_authenticated and user == profile_user %}
+                <div class="profile-edit-bio">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="bio">About You:</label>
+                            <textarea id="bio" name="bio" rows="4" placeholder="Tell us about yourself...">{{ profile.bio }}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Update Bio</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="profile-content">
+        <h2 class="section-title">Stories by {{ profile_user.username }}</h2>
+        
+        {% if user_stories %}
+            <div class="stories-grid">
+                {% for story in user_stories %}
+                    <div class="story-card">
+                        <h2 class="story-title">{{ story.title }}</h2>
+                        <p class="story-description">{{ story.description|truncatewords:30 }}</p>
+                        <div class="story-meta">
+                            <span class="date">📅 {{ story.created_at|date:"M d, Y" }}</span>
+                            <span class="parts-count">📖 {{ story.parts.count }} part{{ story.parts.count|pluralize }}</span>
+                        </div>
+                        <div class="story-stats">
+                            <span class="stat-item">👁️ {{ story.views }} view{{ story.views|pluralize }}</span>
+                            <span class="stat-item">❤️ {{ story.total_likes }} like{{ story.total_likes|pluralize }}</span>
+                        </div>
+                        <div class="story-actions">
+                            <a href="{% url 'story_detail' story.id %}" class="btn btn-primary">Read Story</a>
+                            {% if user.is_authenticated and user == profile_user %}
+                                <a href="{% url 'edit_stories' %}" class="btn btn-secondary">Edit Story</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h2>No stories yet</h2>
+                {% if user.is_authenticated and user == profile_user %}
+                    <p>Start creating your first interactive story!</p>
+                    <a href="{% url 'create_story' %}" class="btn btn-primary">Create Your First Story</a>
+                {% else %}
+                    <p>{{ profile_user.username }} hasn't created any stories yet.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('profile-pic-input');
+    const uploadForm = document.getElementById('upload-pic-form');
+    
+    if (fileInput && uploadForm) {
+        fileInput.addEventListener('change', function() {
+            if (this.files && this.files[0]) {
+                // Auto-submit the form when file is selected
+                uploadForm.submit();
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

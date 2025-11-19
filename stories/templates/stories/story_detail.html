@@ -1,0 +1,114 @@
+{% extends 'stories/base.html' %}
+
+{% block title %}{{ story.title }} - StoryScape{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="story-header">
+        <h1 class="story-main-title">{{ story.title }}</h1>
+        <p class="story-description">{{ story.description }}</p>
+        <div class="story-meta">
+            <span class="author">✍️ By <a href="{% url 'user_profile' story.author.username %}">{{ story.author.username }}</a></span>
+            <span class="date">📅 {{ story.created_at|date:"M d, Y" }}</span>
+        </div>
+        {% if user.is_authenticated %}
+            <form method="post" action="{% url 'like_story' story.id %}" style="display: inline;">
+                {% csrf_token %}
+                {% if user in story.likes.all %}
+                    <button type="submit" class="btn btn-like liked">❤️ Liked ({{ story.total_likes }})</button>
+                {% else %}
+                    <button type="submit" class="btn btn-like">🤍 Like ({{ story.total_likes }})</button>
+                {% endif %}
+            </form>
+        {% else %}
+            <span class="likes-count">🤍 {{ story.total_likes }} like{{ story.total_likes|pluralize }}</span>
+        {% endif %}
+        {% if user.is_authenticated and user == story.author %}
+            <div class="story-actions" style="margin-top: 1rem;">
+                <a href="{% url 'edit_story' story.id %}" class="btn btn-secondary">Edit Story</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="story-content-card">
+        <h2 class="part-title">{{ part.title }}</h2>
+        <div class="part-content">
+            {{ part.content|linebreaks }}
+        </div>
+        {% if user.is_authenticated and user == story.author %}
+            <div class="story-actions">
+                <a href="{% url 'edit_part' part.id %}" class="btn btn-secondary">Edit Part</a>
+                <a href="{% url 'show_next_part' part.id %}" class="btn btn-primary">Next Part</a>
+            </div>
+        {% endif %}
+
+        {% if choices %}
+            <h3 class="choices-title">What happens next?</h3>
+            <p class="choices-subtitle">Choose an option to continue the story!</p>
+            
+            <div class="choices-list">
+                {% for choice in choices %}
+                    <div class="choice-item">
+                        <p class="choice-text">{{ choice.text }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="comments-section">
+        <h3 class="comments-title">💬 Comments ({{ comments|length }})</h3>
+        
+        {% if user.is_authenticated %}
+            <form method="post" action="{% url 'add_comment' part.id %}" class="comment-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <textarea name="content" rows="3" placeholder="Share your thoughts..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Post Comment</button>
+            </form>
+        {% else %}
+            <p class="login-prompt"><a href="{% url 'login' %}">Login</a> to post comments</p>
+        {% endif %}
+
+        <div class="comments-list">
+            {% for comment in comments %}
+                <div class="comment">
+                    <div class="comment-header">
+                        <span class="comment-author"><a href="{% url 'user_profile' comment.author.username %}">{{ comment.author.username }}</a></span>
+                        <span class="comment-date">{{ comment.created_at|timesince }} ago</span>
+                        {% if user.is_authenticated and user == comment.author %}
+                            <form method="post" action="{% url 'delete_comment' comment.id %}" class="delete-comment-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-delete-comment-icon" title="Delete comment">🗑️</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                    <p class="comment-content">{{ comment.content }}</p>
+                </div>
+            {% empty %}
+                <p class="no-comments">No comments yet. Be the first to share your thoughts!</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
+{% endblock %}

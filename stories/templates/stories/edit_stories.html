@@ -1,0 +1,89 @@
+{% extends 'stories/base.html' %}
+
+{% block title %}Edit Stories - StoryScape{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="profile-header">
+        <h1 class="profile-username">Edit Your Stories</h1>
+        <p class="profile-meta">Manage all your stories in one place</p>
+    </div>
+
+    <!-- Category Filter -->
+    <div class="category-filter">
+        <label for="genreFilter">Filter by Category:</label>
+        <select id="genreFilter" class="form-control">
+            <option value="all">All Categories</option>
+            <option value="fiction">Fiction</option>
+            <option value="sci-fi">Sci-Fi</option>
+            <option value="real">Real</option>
+            <option value="non-fiction">Non-Fiction</option>
+        </select>
+    </div>
+
+    <div class="profile-content">
+        <h2 class="section-title">Your Stories</h2>
+        
+        {% if user_stories %}
+            <div class="stories-grid" id="storiesContainer">
+                {% for story in user_stories %}
+                    <div class="story-card" data-genre="{{ story.genre }}">
+                        <h2 class="story-title">{{ story.title }}</h2>
+                        <p class="story-description">{{ story.description|truncatewords:30 }}</p>
+                        <div class="story-meta">
+                            <span class="date">📅 {{ story.created_at|date:"M d, Y" }}</span>
+                            <span class="parts-count">📖 {{ story.parts.count }} part{{ story.parts.count|pluralize }}</span>
+                            <span class="genre-badge genre-{{ story.genre }}">{{ story.get_genre_display }}</span>
+                        </div>
+                        <div class="story-stats">
+                            <span class="stat-item">👁️ {{ story.views }} view{{ story.views|pluralize }}</span>
+                            <span class="stat-item">❤️ {{ story.total_likes }} like{{ story.total_likes|pluralize }}</span>
+                        </div>
+                        <div class="story-actions">
+                            <a href="{% url 'story_detail' story.id %}" class="btn btn-primary">Read Story</a>
+                            <a href="{% url 'edit_story' story.id %}" class="btn btn-secondary">Edit Story</a>
+                            <a href="{% url 'create_part_after_first' story.id %}" class="btn btn-secondary">Add Part</a>
+                            <form method="post" action="{% url 'delete_story' story.id %}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this story? This action cannot be undone.');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <h2>No stories yet</h2>
+                <p>Start creating your first interactive story!</p>
+                <a href="{% url 'create_story' %}" class="btn btn-primary">Create Your First Story</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const genreFilter = document.getElementById('genreFilter');
+    const storiesContainer = document.getElementById('storiesContainer');
+    const storyCards = document.querySelectorAll('.story-card');
+    
+    if (genreFilter) {
+        genreFilter.addEventListener('change', function() {
+            const selectedGenre = this.value;
+            
+            storyCards.forEach(function(card) {
+                const cardGenre = card.getAttribute('data-genre');
+                
+                if (selectedGenre === 'all' || cardGenre === selectedGenre) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    }
+});
+</script>
+{% endblock %}

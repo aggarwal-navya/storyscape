@@ -1,0 +1,76 @@
+{% extends 'stories/base.html' %}
+
+{% block title %}Edit Story - StoryScape{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="create-container">
+        <h1 class="create-title">Edit Story: {{ story.title }}</h1>
+        <p class="create-subtitle">Manage your story details and content</p>
+        
+        <!-- Story Details Section -->
+        <div class="form-section">
+            <h2>Story Details</h2>
+            <form method="post" class="create-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="title">Story Title *</label>
+                    <input type="text" id="title" name="title" value="{{ story.title }}" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Description *</label>
+                    <textarea id="description" name="description" rows="4" required>{{ story.description }}</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="genre">Genre</label>
+                    <select id="genre" name="genre">
+                        <option value="fiction" {% if story.genre == 'fiction' %}selected{% endif %}>Fiction</option>
+                        <option value="sci-fi" {% if story.genre == 'sci-fi' %}selected{% endif %}>Sci-Fi</option>
+                        <option value="real" {% if story.genre == 'real' %}selected{% endif %}>Real</option>
+                        <option value="non-fiction" {% if story.genre == 'non-fiction' %}selected{% endif %}>Non-Fiction</option>
+                    </select>
+                </div>
+                
+                <div class="form-actions">
+                    <a href="{% url 'story_detail' story.id %}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Update Story</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Story Management Actions -->
+        <div class="form-section">
+            <h2>Story Management</h2>
+            <div class="story-actions" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <a href="{% url 'create_part_after_first' story.id %}" class="btn btn-primary">Add New Part</a>
+                
+                <form method="post" action="{% url 'delete_story' story.id %}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this story? This action cannot be undone.');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete Story</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Story Parts Overview -->
+        <div class="form-section">
+            <h2>Story Parts</h2>
+            <div class="stories-grid">
+                {% for part in story.parts.all %}
+                    <div class="story-card">
+                        <h3>{{ part.title }}</h3>
+                        <p>{{ part.content|truncatewords:20 }}</p>
+                        <div class="story-actions">
+                            <a href="{% url 'story_detail_part' story.id part.id %}" class="btn btn-secondary">View</a>
+                            <a href="{% url 'edit_part' part.id %}" class="btn btn-secondary">Edit</a>
+                        </div>
+                    </div>
+                {% empty %}
+                    <p>This story has no parts yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

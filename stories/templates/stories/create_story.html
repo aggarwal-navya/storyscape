@@ -1,0 +1,86 @@
+{% extends 'stories/base.html' %}
+
+{% block title %}Create Story - StoryScape{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="create-container">
+        <h1 class="create-title">Create Your Story</h1>
+        <p class="create-subtitle">Start a new interactive adventure</p>
+        
+        <form method="post" class="create-form">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <h2>Story Information</h2>
+                
+                <div class="form-group">
+                    <label for="title">Story Title</label>
+                    <input type="text" id="title" name="title" required maxlength="200" 
+                           placeholder="The Enchanted Forest">
+                </div>
+                
+                <div class="form-group">
+                    <label for="description">Short Description</label>
+                    <textarea id="description" name="description" rows="3" required
+                              placeholder="A mysterious adventure where you explore a magical forest..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="genre">Genre</label>
+                    <select id="genre" name="genre" required>
+                        <option value="fiction">Fiction</option>
+                        <option value="sci-fi">Sci-Fi</option>
+                        <option value="real">Real</option>
+                        <option value="non-fiction">Non-Fiction</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>First Part</h2>
+                
+                <div class="form-group">
+                    <label for="part_title">Part Title</label>
+                    <input type="text" id="part_title" name="part_title" required maxlength="200"
+                           placeholder="The Beginning">
+                </div>
+                
+                <div class="form-group">
+                    <label for="content">Story Content</label>
+                    <textarea id="content" name="content" rows="8" required
+                              placeholder="You stand at the edge of the enchanted forest. The trees whisper secrets, and two paths lie before you..."></textarea>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>Initial Choices</h2>
+                <p class="help-text">Give readers 2-3 choices for what happens next</p>
+                
+                <div class="form-group">
+                    <label for="choice_1">Choice 1</label>
+                    <input type="text" id="choice_1" name="choice_1" required maxlength="300"
+                           placeholder="Take the left path through the misty grove">
+                </div>
+                
+                <div class="form-group">
+                    <label for="choice_2">Choice 2</label>
+                    <input type="text" id="choice_2" name="choice_2" required maxlength="300"
+                           placeholder="Take the right path toward the ancient oak">
+                </div>
+                
+                <div class="form-group">
+                    <label for="choice_3">Choice 3 (Optional)</label>
+                    <input type="text" id="choice_3" name="choice_3" maxlength="300"
+                           placeholder="Wait and observe the forest">
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{% url 'home' %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Create Story</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

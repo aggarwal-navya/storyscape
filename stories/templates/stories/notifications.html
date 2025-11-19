@@ -1,0 +1,117 @@
+{% extends 'stories/base.html' %}
+
+{% block title %}Notifications - StoryScape{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="notifications-container">
+        <h1 class="page-title">🔔 Your Notifications</h1>
+        
+        <!-- Comments Section -->
+        <div class="notification-section">
+            <h2 class="section-title">💬 Comments on Your Stories</h2>
+            {% if comments %}
+                <div class="comments-list">
+                    {% for comment in comments %}
+                        <div class="notification-card">
+                            <div class="notification-header">
+                                <span class="notification-author">👤 <a href="{% url 'user_profile' comment.author.username %}">{{ comment.author.username }}</a></span>
+                                <span class="notification-date">📅 {{ comment.created_at|timesince }} ago</span>
+                            </div>
+                            <div class="notification-content">
+                                <p class="comment-text">{{ comment.content }}</p>
+                                <div class="notification-story">
+                                    On your story: <a href="{% url 'story_detail_part' comment.part.story.id comment.part.id %}">{{ comment.part.story.title }}</a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h3>No comments yet</h3>
+                    <p>When readers comment on your stories, they'll appear here.</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Removed voting section since we're changing to a question-based system -->
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .notifications-container {
+        display: flex;
+        flex-direction: column;
+        gap: 3rem;
+    }
+    
+    .notification-section {
+        background: var(--card-background);
+        padding: 2rem;
+        border-radius: 16px;
+        box-shadow: var(--shadow-light);
+        border: 1px solid var(--border-color);
+    }
+    
+    .notification-card {
+        background: var(--background-color);
+        padding: 1.5rem;
+        border-radius: 12px;
+        margin-bottom: 1rem;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+    
+    .notification-card:hover {
+        border-color: var(--secondary-color);
+        box-shadow: var(--shadow-light);
+    }
+    
+    .notification-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+    }
+    
+    .notification-author a {
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+    
+    .notification-date {
+        color: var(--text-muted);
+    }
+    
+    .notification-content {
+        margin-bottom: 1rem;
+    }
+    
+    .comment-text {
+        color: var(--text-secondary);
+        margin-bottom: 1rem;
+        line-height: 1.5;
+    }
+    
+    .notification-story {
+        font-size: 0.9rem;
+    }
+    
+    .notification-story a {
+        color: var(--secondary-color);
+        font-weight: 500;
+    }
+    
+    .section-title {
+        font-size: 1.8rem;
+        margin-bottom: 1.5rem;
+        color: var(--primary-color);
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid var(--border-color);
+    }
+</style>
+{% endblock %}

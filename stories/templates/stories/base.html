@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StoryScape{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="{% url 'home' %}" class="logo">📖 StoryScape</a>
+            <div class="nav-links">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'create_story' %}" class="btn-icon" title="Create Story">➕</a>
+                    <a href="{% url 'user_notifications' user.username %}" class="btn-icon" title="Favorites">
+                        <div class="notifications-container">
+                            <span class="notification-icon">❤️</span>
+                            {% if user.profile and user.profile.new_notifications > 0 %}
+                                <span class="notification-badge">{{ user.profile.new_notifications }}</span>
+                            {% endif %}
+                        </div>
+                    </a>
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="profile-trigger" id="profileTrigger">
+                            {% if user.profile and user.profile.profile_picture %}
+                                <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.username }}" class="nav-profile-pic">
+                            {% else %}
+                                <div class="nav-profile-default">👤</div>
+                            {% endif %}
+                        </div>
+                        <div class="profile-menu" id="profileMenu">
+                            <div class="profile-menu-section">
+                                <div class="profile-menu-header">Profile</div>
+                                <a href="{% url 'user_profile' user.username %}" class="profile-menu-item">
+                                    <span class="menu-icon">👤</span>
+                                    <span class="menu-text">My Profile</span>
+                                </a>
+                                <a href="{% url 'edit_stories' %}" class="profile-menu-item">
+                                    <span class="menu-icon">✏️</span>
+                                    <span class="menu-text">Edit Stories</span>
+                                </a>
+                            </div>
+                            
+                            <div class="profile-menu-section">
+                                <div class="profile-menu-header">Settings</div>
+                                <a href="#" class="profile-menu-item" id="theme-toggle">
+                                    <span class="menu-icon">🎨</span>
+                                    <span class="menu-text">Theme</span>
+                                </a>
+                            </div>
+                            
+                            <div class="profile-menu-section">
+                                <div class="profile-menu-header">Account</div>
+                                <form method="post" action="{% url 'logout' %}" style="display: block;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="profile-menu-item button-link">
+                                        <span class="menu-icon">🚪</span>
+                                        <span class="menu-text">Logout</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-secondary">Login</a>
+                    <a href="{% url 'register' %}" class="btn btn-primary">Register</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 StoryScape. Where readers decide the story.</p>
+        </div>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+    
+    <script>
+        // Profile dropdown functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const profileDropdown = document.getElementById('profileDropdown');
+            const profileTrigger = document.getElementById('profileTrigger');
+            const profileMenu = document.getElementById('profileMenu');
+            
+            if (profileTrigger && profileMenu) {
+                // Toggle menu on click
+                profileTrigger.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    profileMenu.classList.toggle('show');
+                });
+                
+                // Close menu when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!profileDropdown.contains(e.target)) {
+                        profileMenu.classList.remove('show');
+                    }
+                });
+            }
+            
+            // Theme toggle functionality
+            const themeToggle = document.getElementById('theme-toggle');
+            
+            if (themeToggle) {
+                themeToggle.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Toggle between light and dark themes
+                    const currentTheme = document.body.getAttribute('data-theme');
+                    if (currentTheme === 'dark') {
+                        document.body.removeAttribute('data-theme');
+                        localStorage.setItem('theme', 'light');
+                    } else {
+                        document.body.setAttribute('data-theme', 'dark');
+                        localStorage.setItem('theme', 'dark');
+                    }
+                });
+            }
+            
+            // Apply saved theme on page load
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme === 'dark') {
+                document.body.setAttribute('data-theme', 'dark');
+            }
+        });
+    </script>
+</body>
+</html>

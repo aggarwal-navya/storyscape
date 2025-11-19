@@ -1,0 +1,11 @@
+[tool.pyright]
+reportAttributeAccessIssue = false
+reportIncompatibleMethodOverride = false
+reportArgumentType = false
+reportIndexIssue = false
+
+[tool.basedpyright]
+reportAttributeAccessIssue = false
+reportIncompatibleMethodOverride = false
+reportArgumentType = false
+reportIndexIssue = false

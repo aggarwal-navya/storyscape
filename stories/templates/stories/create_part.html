@@ -1,0 +1,62 @@
+{% extends 'stories/base.html' %}
+
+{% block title %}Add Story Part - StoryScape{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="create-container">
+        <h1 class="create-title">Continue the Story</h1>
+        <p class="create-subtitle">{{ story.title }} - Writing the next part</p>
+        
+        <div class="choice-context">
+            <h3>Previous Choice:</h3>
+            <p class="choice-highlight">{{ choice.text }}</p>
+        </div>
+        
+        <form method="post" class="create-form">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <h2>Story Part</h2>
+                
+                <div class="form-group">
+                    <label for="title">Part Title</label>
+                    <input type="text" id="title" name="title" required maxlength="200"
+                           placeholder="The Next Chapter">
+                </div>
+                
+                <div class="form-group">
+                    <label for="content">Story Content</label>
+                    <textarea id="content" name="content" rows="10" required
+                              placeholder="Continue the story based on the reader's choice..."></textarea>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h2>New Choices</h2>
+                <p class="help-text">Give readers 2-3 new choices</p>
+                
+                <div class="form-group">
+                    <label for="choice_1">Choice 1</label>
+                    <input type="text" id="choice_1" name="choice_1" required maxlength="300">
+                </div>
+                
+                <div class="form-group">
+                    <label for="choice_2">Choice 2</label>
+                    <input type="text" id="choice_2" name="choice_2" required maxlength="300">
+                </div>
+                
+                <div class="form-group">
+                    <label for="choice_3">Choice 3 (Optional)</label>
+                    <input type="text" id="choice_3" name="choice_3" maxlength="300">
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <a href="{% url 'story_detail' story.id %}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">Add Part</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends 'stories/base.html' %}
+
+{% block title %}Home - StoryScape{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="hero">
+        <h1 class="hero-title">Welcome to StoryScape</h1>
+        <p class="hero-subtitle">Interactive storytelling where <em>you</em> decide what happens next</p>
+    </div>
+
+    <!-- Top Stories Section -->
+    <div class="section">
+        <h2 class="section-title">🔥 Top Stories</h2>
+        <div class="stories-grid">
+            {% for story in top_stories %}
+                <div class="story-card">
+                    <h3 class="story-title">{{ story.title }}</h3>
+                    <p class="story-description">{{ story.description|truncatewords:20 }}</p>
+                    <div class="story-meta">
+                        <span class="author">✍️ <a href="{% url 'user_profile' story.author.username %}">{{ story.author.username }}</a></span>
+                        <span class="date">📅 {{ story.created_at|date:"M d, Y" }}</span>
+                        <span class="genre-badge genre-{{ story.genre }}">{{ story.get_genre_display }}</span>
+                    </div>
+                    <div class="story-stats">
+                        <span class="stat-item">👁️ {{ story.views }} view{{ story.views|pluralize }}</span>
+                        <!-- Removed vote count since we're changing to a question-based system -->
+                    </div>
+                    <a href="{% url 'story_detail' story.id %}" class="btn btn-primary">Read Story</a>
+                </div>
+            {% empty %}
+                <div class="empty-state">
+                    <p>No top stories yet. Be the first to create an amazing story!</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Fiction Stories Section -->
+    <div class="section">
+        <h2 class="section-title">📖 Fiction</h2>
+        <div class="stories-grid">
+            {% for story in fiction_stories %}
+                <div class="story-card">
+                    <h3 class="story-title">{{ story.title }}</h3>
+                    <p class="story-description">{{ story.description|truncatewords:20 }}</p>
+                    <div class="story-meta">
+                        <span class="author">✍️ <a href="{% url 'user_profile' story.author.username %}">{{ story.author.username }}</a></span>
+                        <span class="date">📅 {{ story.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="story-stats">
+                        <span class="stat-item">👁️ {{ story.views }} view{{ story.views|pluralize }}</span>
+                        <!-- Removed vote count since we're changing to a question-based system -->
+                    </div>
+                    <a href="{% url 'story_detail' story.id %}" class="btn btn-primary">Read Story</a>
+                </div>
+            {% empty %}
+                <div class="empty-state">
+                    <p>No fiction stories yet.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Sci-Fi Stories Section -->
+    <div class="section">
+        <h2 class="section-title">🚀 Sci-Fi</h2>
+        <div class="stories-grid">
+            {% for story in sci_fi_stories %}
+                <div class="story-card">
+                    <h3 class="story-title">{{ story.title }}</h3>
+                    <p class="story-description">{{ story.description|truncatewords:20 }}</p>
+                    <div class="story-meta">
+                        <span class="author">✍️ <a href="{% url 'user_profile' story.author.username %}">{{ story.author.username }}</a></span>
+                        <span class="date">📅 {{ story.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="story-stats">
+                        <span class="stat-item">👁️ {{ story.views }} view{{ story.views|pluralize }}</span>
+                        <!-- Removed vote count since we're changing to a question-based system -->
+                    </div>
+                    <a href="{% url 'story_detail' story.id %}" class="btn btn-primary">Read Story</a>
+                </div>
+            {% empty %}
+                <div class="empty-state">
+                    <p>No sci-fi stories yet.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Real Stories Section -->
+    <div class="section">
+        <h2 class="section-title">Real</h2>
+        <div class="stories-grid">
+            {% for story in real_stories %}
+                <div class="story-card">
+                    <h3 class="story-title">{{ story.title }}</h3>
+                    <p class="story-description">{{ story.description|truncatewords:20 }}</p>
+                    <div class="story-meta">
+                        <span class="author">✍️ <a href="{% url 'user_profile' story.author.username %}">{{ story.author.username }}</a></span>
+                        <span class="date">📅 {{ story.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="story-stats">
+                        <span class="stat-item">👁️ {{ story.views }} view{{ story.views|pluralize }}</span>
+                        <!-- Removed vote count since we're changing to a question-based system -->
+                    </div>
+                    <a href="{% url 'story_detail' story.id %}" class="btn btn-primary">Read Story</a>
+                </div>
+            {% empty %}
+                <div class="empty-state">
+                    <p>No real stories yet.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Non-Fiction Stories Section -->
+    <div class="section">
+        <h2 class="section-title">📚 Non-Fiction</h2>
+        <div class="stories-grid">
+            {% for story in non_fiction_stories %}
+                <div class="story-card">
+                    <h3 class="story-title">{{ story.title }}</h3>
+                    <p class="story-description">{{ story.description|truncatewords:20 }}</p>
+                    <div class="story-meta">
+                        <span class="author">✍️ <a href="{% url 'user_profile' story.author.username %}">{{ story.author.username }}</a></span>
+                        <span class="date">📅 {{ story.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="story-stats">
+                        <span class="stat-item">👁️ {{ story.views }} view{{ story.views|pluralize }}</span>
+                        <!-- Removed vote count since we're changing to a question-based system -->
+                    </div>
+                    <a href="{% url 'story_detail' story.id %}" class="btn btn-primary">Read Story</a>
+                </div>
+            {% empty %}
+                <div class="empty-state">
+                    <p>No non-fiction stories yet.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
